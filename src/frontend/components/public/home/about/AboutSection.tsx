@@ -51,7 +51,7 @@ export default function AboutSection() {
             {/* Main Image Container */}
             <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-stone-200 shadow-xl shadow-stone-900/8 border border-stone-200/80">
               <Image
-                src="/images/about-artist.jpg"
+                src="/images/about-image.jpeg"
                 alt="Swati Ajay Kulkarni in her studio with camera and paintings"
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 45vw"
@@ -62,25 +62,6 @@ export default function AboutSection() {
               {/* Gradient Vignette overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none" />
 
-              {/* Glassmorphism Artist Info Tag */}
-              <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[#F6F2F5]/85 backdrop-blur-md border border-white/70 shadow-lg text-stone-900 flex items-center justify-between transition-transform duration-300 group-hover:-translate-y-1">
-                <div>
-                  <h3 className="font-serif italic font-medium text-base sm:text-lg text-stone-900">
-                    Swati Ajay Kulkarni
-                  </h3>
-                  <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-stone-600 font-medium">
-                    Visual Artist & Photographer
-                  </p>
-                </div>
-                <div className="hidden sm:flex flex-col items-end">
-                  <span className="text-[10px] tracking-[0.22em] font-sans font-semibold uppercase text-[#c2654d]">
-                    STUDIO ARCHIVE
-                  </span>
-                  <span className="text-[10px] font-sans text-stone-500 tracking-wider">
-                    Pune · Worldwide
-                  </span>
-                </div>
-              </div>
             </div>
           </div>
 
