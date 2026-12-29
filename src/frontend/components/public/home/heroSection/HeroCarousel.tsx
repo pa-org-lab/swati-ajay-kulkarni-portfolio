@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import type { HeroSlideItem } from "./HeroThumbnail";
 
 type Props = {
@@ -41,7 +42,7 @@ export default function HeroCarousel({
           }}
         >
           <Image
-            src={activeItem.url}
+            src={cfImageUrl(activeItem.url, { width: 1600, quality: 85 })}
             alt={activeItem.title}
             fill
             priority={activeIndex === 0}

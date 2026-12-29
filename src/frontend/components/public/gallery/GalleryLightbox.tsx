@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useCallback } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect } from "react";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import type { PublicGalleryImageItem } from "@/backend/actions/image.action";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface GalleryLightboxProps {
   images: PublicGalleryImageItem[];
@@ -18,7 +19,10 @@ export default function GalleryLightbox({
   onClose,
   onSelectIndex,
 }: GalleryLightboxProps) {
-  const isOpen = selectedIndex !== null && selectedIndex >= 0 && selectedIndex < images.length;
+  const isOpen =
+    selectedIndex !== null &&
+    selectedIndex >= 0 &&
+    selectedIndex < images.length;
   const currentItem = isOpen ? images[selectedIndex] : null;
 
   const handlePrev = useCallback(() => {
@@ -135,7 +139,7 @@ export default function GalleryLightbox({
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={currentItem.url}
+              src={cfImageUrl(currentItem.url, { width: 1920, quality: 90 })}
               alt={currentItem.title || "Gallery photograph"}
               className="max-w-[90vw] sm:max-w-[85vw] max-h-[72vh] object-contain rounded-lg sm:rounded-xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.18)] border border-white/80 ring-1 ring-black/5 select-none pointer-events-auto"
               draggable={false}

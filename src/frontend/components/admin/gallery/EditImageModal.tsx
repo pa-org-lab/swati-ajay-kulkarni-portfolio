@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FiCheck, FiLoader, FiX } from "react-icons/fi";
-import { type ImageData, updateImageAction } from "@/backend/actions/image.action";
+import {
+  type ImageData,
+  updateImageAction,
+} from "@/backend/actions/image.action";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface EditImageModalProps {
   image: ImageData | null;
@@ -96,7 +100,7 @@ export default function EditImageModal({
           {/* Image Thumbnail Preview */}
           <div className="relative w-full h-44 bg-[#ede8e5] rounded-xl overflow-hidden border border-[#e2d9d2]">
             <Image
-              src={image.url}
+              src={cfImageUrl(image.url, { width: 700, quality: 82 })}
               alt={image.title || "Preview image"}
               fill
               unoptimized

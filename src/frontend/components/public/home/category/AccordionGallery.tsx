@@ -1,17 +1,18 @@
-'use client';
+"use client";
 
+import { gsap } from "gsap";
+import Link from "next/link";
 import {
-  useRef,
-  useEffect,
-  useState,
-  useCallback,
-  CSSProperties,
-  KeyboardEvent,
+  type CSSProperties,
+  type KeyboardEvent,
   MouseEvent,
-  TouchEvent
-} from 'react';
-import { gsap } from 'gsap';
-import Link from 'next/link';
+  type TouchEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 export interface AccordionGalleryItem {
   image: string;
@@ -32,46 +33,73 @@ export interface AccordionGalleryProps {
   gap?: number;
   radius?: number;
   expandRatio?: number;
-  orientation?: 'horizontal' | 'vertical';
+  orientation?: "horizontal" | "vertical";
   duration?: number;
   ease?: string;
   parallax?: number;
   tilt?: number;
   stagger?: number;
-  trigger?: 'hover' | 'click';
+  trigger?: "hover" | "click";
   showLabels?: boolean;
   grayscale?: boolean;
   className?: string;
 }
 
 const DEFAULT_ITEMS: AccordionGalleryItem[] = [
-  { image: '/images/midnight-cosmos.jpg', label: 'Painting', worksCount: '4 WORKS', link: '/gallery?category=painting' },
-  { image: '/images/portrait-ethereal-gaze.jpg', label: 'Photography', worksCount: '5 WORKS', link: '/gallery?category=photography' },
-  { image: '/images/landscape-misty-peaks.jpg', label: 'Trekking', worksCount: '3 WORKS', link: '/gallery?category=trekking' },
-  { image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80', label: 'Cooking', worksCount: '6 WORKS', link: '/gallery?category=cooking' },
-  { image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1200&q=80', label: 'Gardening', worksCount: '4 WORKS', link: '/gallery?category=gardening' }
+  {
+    image: "/images/midnight-cosmos.jpg",
+    label: "Painting",
+    worksCount: "4 WORKS",
+    link: "/gallery?category=painting",
+  },
+  {
+    image: "/images/portrait-ethereal-gaze.jpg",
+    label: "Photography",
+    worksCount: "5 WORKS",
+    link: "/gallery?category=photography",
+  },
+  {
+    image: "/images/landscape-misty-peaks.jpg",
+    label: "Trekking",
+    worksCount: "3 WORKS",
+    link: "/gallery?category=trekking",
+  },
+  {
+    image:
+      "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80",
+    label: "Cooking",
+    worksCount: "6 WORKS",
+    link: "/gallery?category=cooking",
+  },
+  {
+    image:
+      "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1200&q=80",
+    label: "Gardening",
+    worksCount: "4 WORKS",
+    link: "/gallery?category=gardening",
+  },
 ];
 
 export default function AccordionGallery({
   items = DEFAULT_ITEMS,
   defaultIndex = 0,
-  accentColor = '#c2654d',
-  overlayColor = '',
-  textColor = '#ffffff',
+  accentColor = "#c2654d",
+  overlayColor = "",
+  textColor = "#ffffff",
   height = 520,
   gap = 12,
   radius = 20,
   expandRatio = 0.52,
-  orientation = 'horizontal',
+  orientation = "horizontal",
   duration = 0.6,
-  ease = 'power3.out',
+  ease = "power3.out",
   parallax = 0.5,
   tilt = 8,
   stagger = 0.06,
-  trigger = 'hover',
+  trigger = "hover",
   showLabels = true,
   grayscale = false,
-  className = ''
+  className = "",
 }: AccordionGalleryProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -85,19 +113,21 @@ export default function AccordionGallery({
   const [isCompact, setIsCompact] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const count = items.length;
-  const [active, setActive] = useState(Math.min(Math.max(defaultIndex, 0), count - 1));
+  const [active, setActive] = useState(
+    Math.min(Math.max(defaultIndex, 0), count - 1),
+  );
 
   // Touch swipe tracking
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // Motion preference listener
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (typeof window !== "undefined" && window.matchMedia) {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
       setPrefersReduced(mq.matches);
       const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
-      mq.addEventListener('change', handler);
-      return () => mq.removeEventListener('change', handler);
+      mq.addEventListener("change", handler);
+      return () => mq.removeEventListener("change", handler);
     }
   }, []);
 
@@ -107,13 +137,15 @@ export default function AccordionGallery({
     if (!el) return;
 
     const checkWidth = () => {
-      setIsCompact(el.getBoundingClientRect().width < 720 || window.innerWidth < 720);
+      setIsCompact(
+        el.getBoundingClientRect().width < 720 || window.innerWidth < 720,
+      );
     };
 
     checkWidth();
     const ro = new ResizeObserver(() => checkWidth());
     ro.observe(el);
-    window.addEventListener('resize', checkWidth);
+    window.addEventListener("resize", checkWidth);
 
     const timer = setTimeout(() => {
       firstRunRef.current = false;
@@ -121,12 +153,12 @@ export default function AccordionGallery({
 
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', checkWidth);
+      window.removeEventListener("resize", checkWidth);
       clearTimeout(timer);
     };
   }, []);
 
-  const isVertical = orientation === 'vertical' || isCompact;
+  const isVertical = orientation === "vertical" || isCompact;
 
   const overlayBg = `linear-gradient(180deg, transparent 15%, rgba(10, 8, 12, 0.4) 55%, rgba(10, 8, 12, 0.92) 100%), color-mix(in srgb, ${overlayColor} calc(var(--ag-dim, 0.3) * 100%), transparent)`;
 
@@ -165,9 +197,9 @@ export default function AccordionGallery({
             flexGrow: isActive ? grow : 1,
             ...rotProp,
             duration: dur,
-            ease
+            ease,
           },
-          0
+          0,
         );
 
         if (media) {
@@ -182,12 +214,12 @@ export default function AccordionGallery({
               yPercent: -50,
               x: isVertical ? 0 : isActive ? 0 : shift,
               y: isVertical ? (isActive ? 0 : shift) : 0,
-              '--ag-gray': gray,
-              '--ag-dim': isActive ? 0 : 0.45,
+              "--ag-gray": gray,
+              "--ag-dim": isActive ? 0 : 0.45,
               duration: dur,
-              ease
+              ease,
             },
-            0
+            0,
           );
         }
 
@@ -202,9 +234,9 @@ export default function AccordionGallery({
                   duration: dur,
                   ease,
                   stagger: prefersReduced ? 0 : stagger,
-                  pointerEvents: 'auto'
+                  pointerEvents: "auto",
                 },
-                0
+                0,
               );
             } else {
               tl.to(
@@ -214,9 +246,9 @@ export default function AccordionGallery({
                   y: 12,
                   duration: dur * 0.5,
                   ease,
-                  pointerEvents: 'none'
+                  pointerEvents: "none",
                 },
-                0
+                0,
               );
             }
           }
@@ -229,9 +261,9 @@ export default function AccordionGallery({
                   opacity: 1,
                   duration: dur,
                   ease,
-                  pointerEvents: 'auto'
+                  pointerEvents: "auto",
                 },
-                0
+                0,
               );
             } else {
               tl.to(
@@ -240,9 +272,9 @@ export default function AccordionGallery({
                   opacity: 0,
                   duration: dur * 0.4,
                   ease,
-                  pointerEvents: 'none'
+                  pointerEvents: "none",
                 },
-                0
+                0,
               );
             }
           }
@@ -263,8 +295,8 @@ export default function AccordionGallery({
       grayscale,
       showLabels,
       stagger,
-      prefersReduced
-    ]
+      prefersReduced,
+    ],
   );
 
   useEffect(() => {
@@ -275,9 +307,12 @@ export default function AccordionGallery({
       const rect = el.getBoundingClientRect();
       const total = isVertical ? rect.height : rect.width;
       const usable = Math.max(total - gap * (count - 1), 120);
-      const size = Math.max(160, usable * Math.min(Math.max(expandRatio, 0.3), 0.7) * 1.3);
+      const size = Math.max(
+        160,
+        usable * Math.min(Math.max(expandRatio, 0.3), 0.7) * 1.3,
+      );
       mediaSizeRef.current = size;
-      el.style.setProperty('--ag-media-size', `${size}px`);
+      el.style.setProperty("--ag-media-size", `${size}px`);
       applyLayout(!firstRunRef.current);
     };
 
@@ -295,11 +330,11 @@ export default function AccordionGallery({
     () => () => {
       tlRef.current?.kill();
     },
-    []
+    [],
   );
 
   const handleEnter = (i: number) => {
-    if (trigger === 'hover' && !isCompact) {
+    if (trigger === "hover" && !isCompact) {
       firstRunRef.current = false;
       setActive(i);
     }
@@ -311,10 +346,10 @@ export default function AccordionGallery({
   };
 
   const handleKeyDown = (i: number, e: KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
       setActive((i + 1) % count);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
       e.preventDefault();
       setActive((i - 1 + count) % count);
     }
@@ -324,7 +359,7 @@ export default function AccordionGallery({
   const handleTouchStart = (e: TouchEvent) => {
     touchStartRef.current = {
       x: e.touches[0].clientX,
-      y: e.touches[0].clientY
+      y: e.touches[0].clientY,
     };
   };
 
@@ -344,19 +379,17 @@ export default function AccordionGallery({
   };
 
   // Responsive height calculation
-  const containerHeight = isVertical
-    ? Math.max(560, count * 72 + 160)
-    : height;
+  const containerHeight = isVertical ? Math.max(560, count * 72 + 160) : height;
 
   return (
     <div
       ref={rootRef}
-      className={`flex ${isVertical ? 'flex-col' : 'flex-row'} w-full max-w-full ${
-        isVertical ? '[perspective:none]' : '[perspective:1600px]'
+      className={`flex ${isVertical ? "flex-col" : "flex-row"} w-full max-w-full ${
+        isVertical ? "[perspective:none]" : "[perspective:1600px]"
       } ${className}`}
       style={{
         gap: `${gap}px`,
-        height: `${containerHeight}px`
+        height: `${containerHeight}px`,
       }}
       role="list"
       aria-label="Collections and categories accordion"
@@ -376,8 +409,8 @@ export default function AccordionGallery({
             style={
               {
                 borderRadius: `${radius}px`,
-                '--ag-accent': accentColor,
-                willChange: 'flex-grow, transform'
+                "--ag-accent": accentColor,
+                willChange: "flex-grow, transform",
               } as CSSProperties
             }
             onClick={() => handleCardClick(i)}
@@ -386,8 +419,8 @@ export default function AccordionGallery({
             onKeyDown={(e) => handleKeyDown(i, e)}
             role="listitem"
             tabIndex={0}
-            aria-current={isActive ? 'true' : undefined}
-            aria-label={`${item.label} collection, ${item.worksCount || ''}`}
+            aria-current={isActive ? "true" : undefined}
+            aria-label={`${item.label} collection, ${item.worksCount || ""}`}
           >
             {/* Background Image Canvas */}
             <span className="absolute inset-0 overflow-hidden [border-radius:inherit]">
@@ -397,14 +430,14 @@ export default function AccordionGallery({
                 }}
                 className="absolute top-1/2 left-1/2 [filter:grayscale(var(--ag-gray,1))]"
                 style={{
-                  width: isVertical ? '100%' : 'var(--ag-media-size, 360px)',
-                  height: isVertical ? 'var(--ag-media-size, 360px)' : '100%',
-                  willChange: 'transform, filter'
+                  width: isVertical ? "100%" : "var(--ag-media-size, 360px)",
+                  height: isVertical ? "var(--ag-media-size, 360px)" : "100%",
+                  willChange: "transform, filter",
                 }}
               >
                 <img
-                  src={item.image}
-                  alt={item.alt || item.label || ''}
+                  src={cfImageUrl(item.image, { width: 900, quality: 82 })}
+                  alt={item.alt || item.label || ""}
                   draggable={false}
                   className="block h-full w-full select-none object-cover [-webkit-user-drag:none]"
                 />
@@ -419,8 +452,10 @@ export default function AccordionGallery({
             {/* Subtle terracotta indicator line at card edge */}
             <div
               className={`absolute ${
-                isVertical ? 'top-0 left-0 right-0 h-[3px]' : 'top-0 bottom-0 left-0 w-[3px]'
-              } bg-[#c2654d] ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                isVertical
+                  ? "top-0 left-0 right-0 h-[3px]"
+                  : "top-0 bottom-0 left-0 w-[3px]"
+              } bg-[#c2654d] ${isActive ? "opacity-100" : "opacity-0"}`}
             />
 
             {/* 1. COLLAPSED VIEW CONTENT (Visible when inactive) */}
@@ -430,10 +465,10 @@ export default function AccordionGallery({
               }}
               className={`pointer-events-none absolute inset-0 z-[2] flex ${
                 isVertical
-                  ? 'flex-row items-center justify-between px-5 py-3'
-                  : 'flex-col justify-end items-center pb-8'
+                  ? "flex-row items-center justify-between px-5 py-3"
+                  : "flex-col justify-end items-center pb-8"
               }`}
-              aria-hidden={isActive ? 'true' : undefined}
+              aria-hidden={isActive ? "true" : undefined}
             >
               {isVertical ? (
                 // Collapsed Strip in Mobile Vertical mode: Horizontal bar with number, title & count
@@ -473,7 +508,7 @@ export default function AccordionGallery({
                 activeContentRefs.current[i] = el;
               }}
               className="pointer-events-none absolute inset-0 z-[3] flex flex-col justify-end p-6 sm:p-8 lg:p-10"
-              aria-hidden={!isActive ? 'true' : undefined}
+              aria-hidden={!isActive ? "true" : undefined}
             >
               {/* Works Count Badge */}
               {item.worksCount && (
@@ -507,9 +542,7 @@ export default function AccordionGallery({
                   <span className="border-b border-white/40 pb-0.5 group-hover/link:border-white">
                     Explore Collection
                   </span>
-                  <span className="inline-block text-[#c2654d]">
-                    →
-                  </span>
+                  <span className="inline-block text-[#c2654d]">→</span>
                 </Link>
               </div>
             </div>

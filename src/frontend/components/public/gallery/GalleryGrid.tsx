@@ -2,6 +2,7 @@
 
 import { FiMaximize2 } from "react-icons/fi";
 import type { PublicGalleryImageItem } from "@/backend/actions/image.action";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import DriftWall, { type DriftWallItem } from "./DriftGallery";
 import type { GalleryLayoutOption } from "./GalleryFilterBar";
 
@@ -26,7 +27,8 @@ export default function GalleryGrid({
             key={`skeleton-${idx}`}
             className="rounded-2xl bg-stone-200/60 animate-pulse overflow-hidden border border-stone-200/60"
             style={{
-              height: idx % 3 === 0 ? "380px" : idx % 2 === 0 ? "320px" : "280px",
+              height:
+                idx % 3 === 0 ? "380px" : idx % 2 === 0 ? "320px" : "280px",
             }}
           />
         ))}
@@ -84,13 +86,13 @@ export default function GalleryGrid({
 
         <div className="flex items-center justify-center gap-2 mt-4 select-none">
           <span className="text-[10px] sm:text-[11px] font-sans font-medium tracking-[0.24em] uppercase text-stone-400">
-            ← Move cursor or drag to tilt & drift through archive • Click tile for details →
+            ← Move cursor or drag to tilt & drift through archive • Click tile
+            for details →
           </span>
         </div>
       </div>
     );
   }
-
 
   if (layout === "masonry") {
     return (
@@ -113,7 +115,7 @@ export default function GalleryGrid({
             {/* Image display - Crisp, without dark filter overlays */}
             <div className="relative overflow-hidden w-full">
               <img
-                src={item.url}
+                src={cfImageUrl(item.url, { width: 900, quality: 82 })}
                 alt={item.title || "Portfolio photograph"}
                 loading="lazy"
                 decoding="async"
@@ -170,7 +172,7 @@ export default function GalleryGrid({
           }}
         >
           <img
-            src={item.url}
+            src={cfImageUrl(item.url, { width: 800, quality: 82 })}
             alt={item.title || "Portfolio photograph"}
             loading="lazy"
             decoding="async"

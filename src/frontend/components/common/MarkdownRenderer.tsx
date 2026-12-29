@@ -3,6 +3,7 @@
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface MarkdownRendererProps {
   content: string;
@@ -143,7 +144,10 @@ export default function MarkdownRenderer({
             <span className="block my-4">
               {/* biome-ignore lint/performance/noImgElement: dynamic user-authored markdown content images */}
               <img
-                src={src}
+                src={cfImageUrl(typeof src === "string" ? src : undefined, {
+                  width: 1200,
+                  quality: 82,
+                })}
                 alt={alt || "Announcement image"}
                 className="rounded-2xl max-h-[460px] w-auto mx-auto object-cover shadow-sm border border-stone-200"
                 loading="lazy"

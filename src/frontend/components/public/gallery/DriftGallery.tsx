@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   type CSSProperties,
@@ -8,7 +8,8 @@ import {
   useMemo,
   useRef,
   useState,
-} from 'react';
+} from "react";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 export interface DriftWallItem {
   image: string;
@@ -31,7 +32,7 @@ export interface DriftWallProps {
   perspective?: number;
   depth?: number;
   speed?: number;
-  direction?: 'up' | 'down';
+  direction?: "up" | "down";
   variance?: number;
   parallax?: number;
   pauseOnHover?: boolean;
@@ -51,7 +52,10 @@ interface ColumnMeta {
 }
 
 const DEFAULT_ITEMS: DriftWallItem[] = Array.from({ length: 15 }, (_, i) => {
-  const ids = [1015, 1025, 1039, 1043, 1044, 1050, 1062, 1069, 1074, 1080, 1084, 106, 110, 133, 164];
+  const ids = [
+    1015, 1025, 1039, 1043, 1044, 1050, 1062, 1069, 1074, 1080, 1084, 106, 110,
+    133, 164,
+  ];
   return {
     image: `https://picsum.photos/id/${ids[i % ids.length]}/600/400`,
     title: `Artwork ${i + 1}`,
@@ -59,10 +63,12 @@ const DEFAULT_ITEMS: DriftWallItem[] = Array.from({ length: 15 }, (_, i) => {
   };
 });
 
-const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
+const cx = (...parts: (string | false | undefined)[]) =>
+  parts.filter(Boolean).join(" ");
 
 const prefersReducedMotion = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const columnFactor = (index: number, variance: number): number => {
   const pseudo = ((index * 0.6180339887 + 0.35) % 1) * 2 - 1;
@@ -82,7 +88,7 @@ const DriftWall = ({
   perspective = 1200,
   depth = 80,
   speed = 36,
-  direction = 'up',
+  direction = "up",
   variance = 0.4,
   parallax = 0.5,
   pauseOnHover = true,
@@ -90,8 +96,8 @@ const DriftWall = ({
   fade = 0,
   dim = 1,
   grayscale = false,
-  overlayColor = 'transparent',
-  className = '',
+  overlayColor = "transparent",
+  className = "",
   style,
   onItemClick,
 }: DriftWallProps) => {
@@ -115,26 +121,35 @@ const DriftWall = ({
 
   useEffect(() => {
     setReduced(prefersReducedMotion());
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const columnItems = useMemo<{ item: DriftWallItem; originalIndex: number }[][]>(() => {
+  const columnItems = useMemo<
+    { item: DriftWallItem; originalIndex: number }[][]
+  >(() => {
     const cols: { item: DriftWallItem; originalIndex: number }[][] = Array.from(
       { length: columns },
-      () => []
+      () => [],
     );
-    items.forEach((item, i) => cols[i % columns].push({ item, originalIndex: i }));
-    return cols.map((col) => (col.length ? col : [{ item: items[0], originalIndex: 0 }]));
+    items.forEach((item, i) =>
+      cols[i % columns].push({ item, originalIndex: i }),
+    );
+    return cols.map((col) =>
+      col.length ? col : [{ item: items[0], originalIndex: 0 }],
+    );
   }, [items, columns]);
 
   const columnMeta = useMemo<ColumnMeta[]>(() => {
     const unit = tileHeight + gap;
     return columnItems.map((col) => {
       const copyHeight = Math.max(unit, col.length * unit);
-      const copies = Math.max(2, Math.ceil((containerHeight * 1.6) / copyHeight) + 1);
+      const copies = Math.max(
+        2,
+        Math.ceil((containerHeight * 1.6) / copyHeight) + 1,
+      );
       return { copyHeight, copies };
     });
   }, [columnItems, tileHeight, gap, containerHeight]);
@@ -149,7 +164,7 @@ const DriftWall = ({
   }, []);
 
   const baseVelocities = useMemo<number[]>(() => {
-    const dirSign = direction === 'up' ? 1 : -1;
+    const dirSign = direction === "up" ? 1 : -1;
     return columnItems.map((_, c) => {
       const altSign = c % 2 === 0 ? 1 : -1;
       return speed * columnFactor(c, variance) * dirSign * altSign;
@@ -157,7 +172,9 @@ const DriftWall = ({
   }, [columnItems, speed, direction, variance]);
 
   useEffect(() => {
-    offsetsRef.current = columnMeta.map((meta, c) => meta.copyHeight * ((c * 0.37) % 1));
+    offsetsRef.current = columnMeta.map(
+      (meta, c) => meta.copyHeight * ((c * 0.37) % 1),
+    );
     velocitiesRef.current = columnItems.map(() => 0);
   }, [columnMeta, columnItems]);
 
@@ -170,7 +187,7 @@ const DriftWall = ({
         `rotateX(${tilt + py}deg) rotateY(${turn + px}deg) rotateZ(${roll}deg) ` +
         `translateZ(${-depth}px)`;
     },
-    [tilt, turn, roll, depth]
+    [tilt, turn, roll, depth],
   );
 
   useEffect(() => {
@@ -183,9 +200,14 @@ const DriftWall = ({
       const targetX = pointerRef.current.x * maxTilt;
       const targetY = -pointerRef.current.y * maxTilt;
       const damp = 1 - Math.exp(-dt / 0.12);
-      pointerDampedRef.current.x += (targetX - pointerDampedRef.current.x) * damp;
-      pointerDampedRef.current.y += (targetY - pointerDampedRef.current.y) * damp;
-      applyPlaneTransform(pointerDampedRef.current.x, pointerDampedRef.current.y);
+      pointerDampedRef.current.x +=
+        (targetX - pointerDampedRef.current.x) * damp;
+      pointerDampedRef.current.y +=
+        (targetY - pointerDampedRef.current.y) * damp;
+      applyPlaneTransform(
+        pointerDampedRef.current.x,
+        pointerDampedRef.current.y,
+      );
 
       if (!reduced) {
         for (let c = 0; c < trackRefs.current.length; c++) {
@@ -196,8 +218,10 @@ const DriftWall = ({
           const target = baseVelocities[c] * factor;
 
           const ease = 1 - Math.exp(-dt / (target === 0 ? 0.16 : 0.28));
-          velocitiesRef.current[c] += (target - velocitiesRef.current[c]) * ease;
-          let next = (offsetsRef.current[c] ?? 0) + velocitiesRef.current[c] * dt;
+          velocitiesRef.current[c] +=
+            (target - velocitiesRef.current[c]) * ease;
+          let next =
+            (offsetsRef.current[c] ?? 0) + velocitiesRef.current[c] * dt;
           next = ((next % meta.copyHeight) + meta.copyHeight) % meta.copyHeight;
           offsetsRef.current[c] = next;
 
@@ -208,7 +232,8 @@ const DriftWall = ({
         for (let c = 0; c < trackRefs.current.length; c++) {
           const el = trackRefs.current[c];
           const meta = columnMeta[c];
-          if (el && meta) el.style.transform = `translate3d(0, ${-(offsetsRef.current[c] ?? 0)}px, 0)`;
+          if (el && meta)
+            el.style.transform = `translate3d(0, ${-(offsetsRef.current[c] ?? 0)}px, 0)`;
         }
       }
 
@@ -221,9 +246,20 @@ const DriftWall = ({
       rafRef.current = null;
       lastTsRef.current = null;
     };
-  }, [baseVelocities, columnMeta, pauseOnHover, parallax, reduced, applyPlaneTransform]);
+  }, [
+    baseVelocities,
+    columnMeta,
+    pauseOnHover,
+    parallax,
+    reduced,
+    applyPlaneTransform,
+  ]);
 
-  const pointerDownPosRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const pointerDownPosRef = useRef<{
+    x: number;
+    y: number;
+    time: number;
+  } | null>(null);
   const lastClickTimeRef = useRef<number>(0);
 
   const handleItemClick = useCallback(
@@ -235,15 +271,22 @@ const DriftWall = ({
         onItemClick(item, index);
       }
     },
-    [onItemClick]
+    [onItemClick],
   );
 
   const triggerTileAtPoint = useCallback(
-    (clientX: number, clientY: number, targetElement?: HTMLElement | null): boolean => {
-      let tile = targetElement?.closest('[data-tile-id]') as HTMLElement | null;
-      if (!tile && typeof document !== 'undefined') {
+    (
+      clientX: number,
+      clientY: number,
+      targetElement?: HTMLElement | null,
+    ): boolean => {
+      let tile = targetElement?.closest("[data-tile-id]") as HTMLElement | null;
+      if (!tile && typeof document !== "undefined") {
         const hit = document.elementFromPoint(clientX, clientY);
-        tile = hit && hit.closest ? (hit.closest('[data-tile-id]') as HTMLElement | null) : null;
+        tile =
+          hit && hit.closest
+            ? (hit.closest("[data-tile-id]") as HTMLElement | null)
+            : null;
       }
       if (tile && tile.dataset.originalIndex !== undefined) {
         const index = Number(tile.dataset.originalIndex);
@@ -254,7 +297,7 @@ const DriftWall = ({
       }
       return false;
     },
-    [items, handleItemClick]
+    [items, handleItemClick],
   );
 
   const activate = useCallback((id: string, index: number): void => {
@@ -280,10 +323,13 @@ const DriftWall = ({
         };
       }
       const target = e.target as HTMLElement | null;
-      let tile = target?.closest('[data-tile-id]') as HTMLElement | null;
-      if (!tile && typeof document !== 'undefined') {
+      let tile = target?.closest("[data-tile-id]") as HTMLElement | null;
+      if (!tile && typeof document !== "undefined") {
         const hit = document.elementFromPoint(e.clientX, e.clientY);
-        tile = hit && hit.closest ? (hit.closest('[data-tile-id]') as HTMLElement | null) : null;
+        tile =
+          hit && hit.closest
+            ? (hit.closest("[data-tile-id]") as HTMLElement | null)
+            : null;
       }
       if (!tile) return;
       const id = tile.dataset.tileId ?? null;
@@ -292,7 +338,7 @@ const DriftWall = ({
       hoveredColRef.current = Number(tile.dataset.col);
       setActiveId(id);
     },
-    [parallax, reduced]
+    [parallax, reduced],
   );
 
   const handlePointerLeaveWall = useCallback((): void => {
@@ -309,17 +355,17 @@ const DriftWall = ({
   const cssVars = useMemo<CSSProperties>(
     () =>
       ({
-        '--dw-tile-w': `${tileWidth}px`,
-        '--dw-tile-h': `${tileHeight}px`,
-        '--dw-gap': `${gap}px`,
-        '--dw-radius': `${radius}px`,
-        '--dw-lift': `${lift}px`,
-        '--dw-dim': dim,
-        '--dw-gray': grayscale ? 1 : 0,
-        '--dw-overlay': overlayColor,
-        '--dw-edge': `${Math.max(0, (1 - fade) * 100)}%`,
+        "--dw-tile-w": `${tileWidth}px`,
+        "--dw-tile-h": `${tileHeight}px`,
+        "--dw-gap": `${gap}px`,
+        "--dw-radius": `${radius}px`,
+        "--dw-lift": `${lift}px`,
+        "--dw-dim": dim,
+        "--dw-gray": grayscale ? 1 : 0,
+        "--dw-overlay": overlayColor,
+        "--dw-edge": `${Math.max(0, (1 - fade) * 100)}%`,
         perspective: `${perspective}px`,
-        perspectiveOrigin: '50% 50%',
+        perspectiveOrigin: "50% 50%",
         ...(maskStyle
           ? {
               WebkitMaskImage: maskStyle,
@@ -328,61 +374,74 @@ const DriftWall = ({
           : {}),
         ...style,
       }) as CSSProperties,
-    [tileWidth, tileHeight, gap, radius, lift, dim, grayscale, overlayColor, fade, perspective, maskStyle, style]
+    [
+      tileWidth,
+      tileHeight,
+      gap,
+      radius,
+      lift,
+      dim,
+      grayscale,
+      overlayColor,
+      fade,
+      perspective,
+      maskStyle,
+      style,
+    ],
   );
 
   const tileClass = cx(
-    'group/tile relative block flex-none cursor-pointer outline-none select-none',
-    'w-full h-[calc(var(--dw-tile-h)+var(--dw-gap))] [transform-style:preserve-3d]'
+    "group/tile relative block flex-none cursor-pointer outline-none select-none",
+    "w-full h-[calc(var(--dw-tile-h)+var(--dw-gap))] [transform-style:preserve-3d]",
   );
 
   const innerClass = cx(
-    'pointer-events-auto cursor-pointer absolute inset-[calc(var(--dw-gap)/2)] block overflow-hidden bg-stone-100 border border-stone-200/80',
-    'rounded-[var(--dw-radius)] opacity-[var(--dw-dim)] [transform:translateZ(0)]',
-    'transition-[transform,opacity,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-    'group-[.is-active]/tile:opacity-100 group-[.is-active]/tile:[transform:translateZ(var(--dw-lift))]',
-    'group-[.is-active]/tile:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.14)]',
-    'group-focus-visible/tile:opacity-100 group-focus-visible/tile:[transform:translateZ(var(--dw-lift))]',
-    'group-focus-visible/tile:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.14),0_0_0_2px_rgba(194,101,77,0.8)]'
+    "pointer-events-auto cursor-pointer absolute inset-[calc(var(--dw-gap)/2)] block overflow-hidden bg-stone-100 border border-stone-200/80",
+    "rounded-[var(--dw-radius)] opacity-[var(--dw-dim)] [transform:translateZ(0)]",
+    "transition-[transform,opacity,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+    "group-[.is-active]/tile:opacity-100 group-[.is-active]/tile:[transform:translateZ(var(--dw-lift))]",
+    "group-[.is-active]/tile:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.14)]",
+    "group-focus-visible/tile:opacity-100 group-focus-visible/tile:[transform:translateZ(var(--dw-lift))]",
+    "group-focus-visible/tile:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.14),0_0_0_2px_rgba(194,101,77,0.8)]",
   );
 
   const imgClass = cx(
-    'block h-full w-full select-none object-cover',
-    '[filter:grayscale(var(--dw-gray))]',
-    'transition-[filter,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-    'group-[.is-active]/tile:scale-105 group-focus-visible/tile:scale-105'
+    "block h-full w-full select-none object-cover",
+    "[filter:grayscale(var(--dw-gray))]",
+    "transition-[filter,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+    "group-[.is-active]/tile:scale-105 group-focus-visible/tile:scale-105",
   );
 
   const overlayClass = cx(
-    'pointer-events-none absolute inset-0 bg-[var(--dw-overlay)]',
-    'transition-opacity duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+    "pointer-events-none absolute inset-0 bg-[var(--dw-overlay)]",
+    "transition-opacity duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
   );
 
   const renderTile = (
     itemData: { item: DriftWallItem; originalIndex: number },
     id: string,
-    colIndex: number
+    colIndex: number,
   ) => {
     const { item, originalIndex } = itemData;
 
     const inner = (
       <span className={innerClass}>
         <img
-          src={item.image}
-          alt={item.title ?? ''}
+          src={cfImageUrl(item.image, { width: 700, quality: 80 })}
+          alt={item.title ?? ""}
           draggable={false}
           className={imgClass}
           onError={(e) => {
             const target = e.currentTarget as HTMLImageElement;
             if (!target.dataset.fallback) {
-              target.dataset.fallback = 'true';
+              target.dataset.fallback = "true";
               target.src =
-                'https://images.unsplash.com/photo-1579783901586-d88db74b4fe4?auto=format&fit=crop&w=600&q=80';
+                "https://images.unsplash.com/photo-1579783901586-d88db74b4fe4?auto=format&fit=crop&w=600&q=80";
             }
           }}
         />
 
-        {overlayColor !== 'transparent' && (
+        {overlayColor !== "transparent" && (
           <span className={overlayClass} aria-hidden="true" />
         )}
         {item.title && (
@@ -394,10 +453,10 @@ const DriftWall = ({
     );
 
     const commonProps = {
-      className: cx(tileClass, activeId === id && 'is-active'),
-      'data-tile-id': id,
-      'data-col': colIndex,
-      'data-original-index': originalIndex,
+      className: cx(tileClass, activeId === id && "is-active"),
+      "data-tile-id": id,
+      "data-col": colIndex,
+      "data-original-index": originalIndex,
       onFocus: () => activate(id, colIndex),
       onBlur: release,
       onClick: (e: React.MouseEvent) => {
@@ -405,7 +464,7 @@ const DriftWall = ({
         handleItemClick(item, originalIndex);
       },
       onKeyDown: (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           handleItemClick(item, originalIndex);
         }
@@ -414,14 +473,26 @@ const DriftWall = ({
 
     if (item.href && !onItemClick) {
       return (
-        <a key={id} href={item.href} target="_blank" rel="noreferrer noopener" {...commonProps}>
+        <a
+          key={id}
+          href={item.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          {...commonProps}
+        >
           {inner}
         </a>
       );
     }
 
     return (
-      <div key={id} tabIndex={0} role="button" aria-label={item.title ?? 'tile'} {...commonProps}>
+      <div
+        key={id}
+        tabIndex={0}
+        role="button"
+        aria-label={item.title ?? "tile"}
+        {...commonProps}
+      >
         {inner}
       </div>
     );
@@ -430,10 +501,17 @@ const DriftWall = ({
   return (
     <div
       ref={containerRef}
-      className={cx('relative h-full w-full overflow-hidden select-none', className)}
+      className={cx(
+        "relative h-full w-full overflow-hidden select-none",
+        className,
+      )}
       style={cssVars}
       onPointerDown={(e) => {
-        pointerDownPosRef.current = { x: e.clientX, y: e.clientY, time: Date.now() };
+        pointerDownPosRef.current = {
+          x: e.clientX,
+          y: e.clientY,
+          time: Date.now(),
+        };
       }}
       onPointerUp={(e) => {
         if (pointerDownPosRef.current) {
@@ -442,12 +520,20 @@ const DriftWall = ({
           const dt = Date.now() - pointerDownPosRef.current.time;
           pointerDownPosRef.current = null;
           if (Math.hypot(dx, dy) < 10 && dt < 500) {
-            triggerTileAtPoint(e.clientX, e.clientY, e.target as HTMLElement | null);
+            triggerTileAtPoint(
+              e.clientX,
+              e.clientY,
+              e.target as HTMLElement | null,
+            );
           }
         }
       }}
       onClick={(e) => {
-        triggerTileAtPoint(e.clientX, e.clientY, e.target as HTMLElement | null);
+        triggerTileAtPoint(
+          e.clientX,
+          e.clientY,
+          e.target as HTMLElement | null,
+        );
       }}
       onPointerMove={handlePointerMove}
       onPointerEnter={() => {
@@ -477,8 +563,8 @@ const DriftWall = ({
               >
                 {copies.map((_, copyIndex) =>
                   col.map((itemData, itemIndex) =>
-                    renderTile(itemData, `${c}-${copyIndex}-${itemIndex}`, c)
-                  )
+                    renderTile(itemData, `${c}-${copyIndex}-${itemIndex}`, c),
+                  ),
                 )}
               </div>
             </div>

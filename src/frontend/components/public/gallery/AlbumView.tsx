@@ -11,6 +11,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import type { PublicAlbumDetail } from "@/backend/actions/album.action";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface AlbumViewProps {
   album: PublicAlbumDetail;
@@ -152,7 +153,7 @@ export default function AlbumView({ album, onClose }: AlbumViewProps) {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.985 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                src={current.url}
+                src={cfImageUrl(current.url, { width: 1600, quality: 86 })}
                 alt={current.title || album.name}
                 onClick={() => setIsZoomed(true)}
                 className="block max-w-[86vw] lg:max-w-[74vw] max-h-[52vh] sm:max-h-[58vh] lg:max-h-[82vh] object-contain rounded-xl sm:rounded-2xl shadow-[0_20px_50px_-20px_rgba(28,25,23,0.22)] border border-stone-300/50 cursor-zoom-in select-none"
@@ -184,7 +185,7 @@ export default function AlbumView({ album, onClose }: AlbumViewProps) {
                   }`}
                 >
                   <img
-                    src={img.url}
+                    src={cfImageUrl(img.url, { width: 160, quality: 75 })}
                     alt=""
                     className="w-full h-full object-cover select-none"
                     draggable={false}
@@ -313,7 +314,7 @@ export default function AlbumView({ album, onClose }: AlbumViewProps) {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              src={current.url}
+              src={cfImageUrl(current.url, { width: 1920, quality: 90 })}
               alt={current.title || album.name}
               className="max-w-[95vw] max-h-[92vh] object-contain rounded-xl sm:rounded-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.18)] border border-white/80 ring-1 ring-black/5 select-none"
               draggable={false}

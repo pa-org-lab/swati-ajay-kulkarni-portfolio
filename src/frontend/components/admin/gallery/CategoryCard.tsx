@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FiImage, FiMove } from "react-icons/fi";
 import type { CategoryData } from "@/backend/actions/category.action";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import CategoryContextMenu from "./CategoryContextMenu";
 
 interface CategoryCardProps {
@@ -52,8 +53,8 @@ export default function CategoryCard({
         isDragging
           ? "opacity-35 scale-95 border-dashed border-[#a8522e]"
           : isDragOver
-          ? "border-[#a8522e] ring-2 ring-[#a8522e]/30 -translate-y-1 shadow-lg"
-          : "border-[#e2d9d2] shadow-[0_2px_12px_rgba(43,31,24,0.06)] hover:shadow-[0_8px_28px_rgba(43,31,24,0.12)] hover:-translate-y-0.5"
+            ? "border-[#a8522e] ring-2 ring-[#a8522e]/30 -translate-y-1 shadow-lg"
+            : "border-[#e2d9d2] shadow-[0_2px_12px_rgba(43,31,24,0.06)] hover:shadow-[0_8px_28px_rgba(43,31,24,0.12)] hover:-translate-y-0.5"
       }`}
     >
       {/* Thumbnail with 4:3 aspect ratio */}
@@ -63,7 +64,7 @@ export default function CategoryCard({
       >
         {category.img ? (
           <Image
-            src={category.img}
+            src={cfImageUrl(category.img, { width: 700, quality: 80 })}
             alt={category.alt || `${category.name} collection`}
             fill
             unoptimized

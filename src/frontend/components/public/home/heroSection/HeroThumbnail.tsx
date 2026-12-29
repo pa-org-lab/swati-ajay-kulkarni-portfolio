@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import Image from "next/image";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 export type HeroSlideItem = {
   url: string;
@@ -35,7 +36,7 @@ export default function HeroThumbnail({ nextItems, onSelect }: Props) {
           aria-label={`View ${item.title || `Slide ${targetIndex + 1}`}`}
         >
           <Image
-            src={item.url}
+            src={cfImageUrl(item.url, { width: 320, quality: 78 })}
             alt={item.title || `Thumbnail ${targetIndex + 1}`}
             fill
             sizes="(max-width: 640px) 96px, (max-width: 1024px) 144px, 160px"

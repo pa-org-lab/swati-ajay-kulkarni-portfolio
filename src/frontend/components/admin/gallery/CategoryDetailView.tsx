@@ -29,6 +29,7 @@ import ConfirmationModal from "@/frontend/components/admin/common/ConfirmationMo
 import ImageGridSkeleton, {
   ImageCardSkeleton,
 } from "@/frontend/components/admin/common/ImageCardSkeleton";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import AlbumCard from "./AlbumCard";
 import AlbumModal from "./AlbumModal";
 import EditImageModal from "./EditImageModal";
@@ -501,12 +502,13 @@ export default function CategoryDetailView({
                   onDragOver={(e) => handleDragOver(e, index)}
                   onDragEnd={handleDragEnd}
                   onDrop={(e) => handleDrop(e, index)}
-                  className={`group relative bg-white rounded-2xl overflow-hidden border transition-all duration-200 cursor-grab active:cursor-grabbing flex flex-col ${isDragging
+                  className={`group relative bg-white rounded-2xl overflow-hidden border transition-all duration-200 cursor-grab active:cursor-grabbing flex flex-col ${
+                    isDragging
                       ? "opacity-40 scale-95 border-dashed border-[#a8522e]"
                       : isOver
                         ? "border-[#a8522e] ring-2 ring-[#a8522e]/30 -translate-y-1 shadow-lg"
                         : "border-[#e2d9d2] shadow-[0_2px_12px_rgba(43,31,24,0.06)] hover:shadow-[0_8px_24px_rgba(43,31,24,0.12)] hover:-translate-y-0.5"
-                    }`}
+                  }`}
                 >
                   {/* Image Container with 4:3 ratio */}
                   <div
@@ -514,7 +516,7 @@ export default function CategoryDetailView({
                     style={{ aspectRatio: "4/3" }}
                   >
                     <Image
-                      src={img.url}
+                      src={cfImageUrl(img.url, { width: 700, quality: 80 })}
                       alt={img.title || `${category.name} image`}
                       fill
                       unoptimized

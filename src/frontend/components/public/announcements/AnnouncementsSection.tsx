@@ -13,6 +13,7 @@ import {
 } from "react-icons/fi";
 import type { AnnouncementItemData } from "@/backend/actions/announcement.action";
 import MarkdownRenderer from "@/frontend/components/common/MarkdownRenderer";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import AnnouncementDetailModal from "./AnnouncementDetailModal";
 
 interface AnnouncementsSectionProps {
@@ -205,7 +206,10 @@ export default function AnnouncementsSection({
                 <div className="lg:col-span-5 h-64 sm:h-80 w-full rounded-2xl overflow-hidden relative shadow-2xs">
                   {/* biome-ignore lint/performance/noImgElement: user dynamic banner */}
                   <img
-                    src={pinnedAnnouncement.coverImage}
+                    src={cfImageUrl(pinnedAnnouncement.coverImage, {
+                      width: 1000,
+                      quality: 82,
+                    })}
                     alt={pinnedAnnouncement.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
@@ -345,7 +349,10 @@ export default function AnnouncementsSection({
                     <div className="h-48 w-full overflow-hidden relative">
                       {/* biome-ignore lint/performance/noImgElement: dynamic announcement image */}
                       <img
-                        src={item.coverImage}
+                        src={cfImageUrl(item.coverImage, {
+                          width: 800,
+                          quality: 80,
+                        })}
                         alt={item.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />

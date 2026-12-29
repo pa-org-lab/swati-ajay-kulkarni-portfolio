@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FiEdit2, FiFolder, FiTrash2 } from "react-icons/fi";
 import type { AlbumData } from "@/backend/actions/album.action";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface AlbumCardProps {
   album: AlbumData;
@@ -43,7 +44,7 @@ export default function AlbumCard({
         >
           {album.img ? (
             <Image
-              src={album.img}
+              src={cfImageUrl(album.img, { width: 700, quality: 80 })}
               alt={album.name}
               fill
               unoptimized

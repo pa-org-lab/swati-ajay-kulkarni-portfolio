@@ -12,6 +12,7 @@ import {
 } from "react-icons/fi";
 import type { AnnouncementItemData } from "@/backend/actions/announcement.action";
 import MarkdownRenderer from "@/frontend/components/common/MarkdownRenderer";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface AnnouncementDetailModalProps {
   isOpen: boolean;
@@ -148,7 +149,10 @@ export default function AnnouncementDetailModal({
             <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden shadow-sm border border-stone-200/80">
               {/* biome-ignore lint/performance/noImgElement: dynamic user-authored cover */}
               <img
-                src={announcement.coverImage}
+                src={cfImageUrl(announcement.coverImage, {
+                  width: 1200,
+                  quality: 85,
+                })}
                 alt={announcement.title}
                 className="w-full h-full object-cover"
               />

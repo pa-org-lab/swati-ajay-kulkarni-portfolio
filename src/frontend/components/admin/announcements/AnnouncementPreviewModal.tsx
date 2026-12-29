@@ -4,6 +4,7 @@ import { BsPinAngle } from "react-icons/bs";
 import { FiCalendar, FiExternalLink, FiMapPin, FiX } from "react-icons/fi";
 import type { AnnouncementItemData } from "@/backend/actions/announcement.action";
 import MarkdownRenderer from "@/frontend/components/common/MarkdownRenderer";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface AnnouncementPreviewModalProps {
   isOpen: boolean;
@@ -82,7 +83,10 @@ export default function AnnouncementPreviewModal({
             <div className="relative w-full h-56 sm:h-72 rounded-2xl overflow-hidden shadow-sm border border-stone-200/80">
               {/* biome-ignore lint/performance/noImgElement: dynamic announcement cover preview */}
               <img
-                src={announcement.coverImage}
+                src={cfImageUrl(announcement.coverImage, {
+                  width: 900,
+                  quality: 82,
+                })}
                 alt={announcement.title}
                 className="w-full h-full object-cover"
               />

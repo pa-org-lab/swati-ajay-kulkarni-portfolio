@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import CircularGallery from "./CircularGallery";
 
 export interface GalleryGlimpseItem {
@@ -15,7 +16,7 @@ export default function GalleryGlimpseSection({
   images = [],
 }: GalleryGlimpseSectionProps) {
   const items = images.map((img) => ({
-    image: img.url,
+    image: cfImageUrl(img.url, { width: 1000, quality: 82 }),
     text: img.title || "Untitled",
   }));
 

@@ -19,6 +19,7 @@ import {
   updateAnnouncementAction,
 } from "@/backend/actions/announcement.action";
 import type { AnnouncementFormData } from "@/backend/schemas/announcement.schema";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import MarkdownEditor from "./MarkdownEditor";
 
 interface AnnouncementModalProps {
@@ -363,7 +364,10 @@ export default function AnnouncementModal({
                 <div className="mt-2 relative h-20 w-36 rounded-lg overflow-hidden border border-stone-200">
                   {/* biome-ignore lint/performance/noImgElement: user image preview */}
                   <img
-                    src={formData.coverImage}
+                    src={cfImageUrl(formData.coverImage, {
+                      width: 320,
+                      quality: 78,
+                    })}
                     alt="Cover preview"
                     className="w-full h-full object-cover"
                   />

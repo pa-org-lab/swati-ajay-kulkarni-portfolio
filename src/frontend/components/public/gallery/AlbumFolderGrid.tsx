@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FiArrowUpRight, FiFolder } from "react-icons/fi";
 import type { PublicAlbumData } from "@/backend/actions/album.action";
+import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 
 interface AlbumFolderGridProps {
   albums: PublicAlbumData[];
@@ -26,10 +27,7 @@ export default function AlbumFolderGrid({
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7">
         {albums.map((album) => (
-          <div
-            key={album._id}
-            className="relative pt-2.5"
-          >
+          <div key={album._id} className="relative pt-2.5">
             {/* Offset sheet behind the card marks a folder apart from a photo */}
             <div
               className="absolute inset-x-5 top-0 h-3 rounded-t-xl bg-stone-200/70 border border-b-0 border-stone-300/70"
@@ -49,7 +47,7 @@ export default function AlbumFolderGrid({
               <div className="relative aspect-[4/3] overflow-hidden bg-stone-100 flex items-center justify-center">
                 {album.img ? (
                   <img
-                    src={album.img}
+                    src={cfImageUrl(album.img, { width: 800, quality: 80 })}
                     alt={album.name}
                     loading="lazy"
                     decoding="async"
