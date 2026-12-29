@@ -59,8 +59,8 @@ export default function Navbar({ announcementsEnabled = true }: NavbarProps) {
             <span
               className={`font-unifraktur text-xl sm:text-2xl tracking-wide font-normal transition-colors duration-300 ${
                 isHomePage && !scrolled
-                  ? "text-white text-shadow-sm text-shadow-gray-600"
-                  : "text-black"
+                  ? "text-white text-shadow-sm text-[#450D2A]"
+                  : "text-[#450D2A]"
               }`}
             >
               Swati Ajay Kulkarni
