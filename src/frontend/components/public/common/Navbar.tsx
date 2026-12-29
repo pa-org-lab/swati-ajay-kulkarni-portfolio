@@ -25,13 +25,13 @@ export default function Navbar({ announcementsEnabled = true }: NavbarProps) {
   });
 
   const navLinks = [
-    { name: "HOME", href: "/" },
-    { name: "GALLERY", href: "/gallery" },
+    { name: "Home", href: "/" },
+    { name: "Gallery", href: "/gallery" },
     ...(announcementsEnabled
-      ? [{ name: "ANNOUNCEMENTS", href: "/announcements" }]
+      ? [{ name: "Announcements", href: "/announcements" }]
       : []),
-    // { name: "ABOUT", href: "/about" },
-    { name: "CONTACT", href: "/contact" },
+    // { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
   ];
 
   return (
@@ -50,13 +50,13 @@ export default function Navbar({ announcementsEnabled = true }: NavbarProps) {
             className="pointer-events-auto group flex items-center focus:outline-none"
           >
             <span
-              className={`font-sans text-[11px] sm:text-xs tracking-[0.26em] font-semibold uppercase transition-colors duration-300 ${
+              className={`font-unifraktur text-xl sm:text-2xl tracking-wide font-normal transition-colors duration-300 ${
                 scrolled
                   ? "text-stone-900"
-                  : "text-stone-900/95 drop-shadow-[0_1px_2px_rgba(255,255,255,0.7)]"
+                  : "text-white"
               }`}
             >
-              SWATI AJAY KULKARNI
+              Swati Ajay Kulkarni
             </span>
           </Link>
 
@@ -68,14 +68,14 @@ export default function Navbar({ announcementsEnabled = true }: NavbarProps) {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`text-[10px] sm:text-[11px] font-sans font-medium tracking-[0.24em] transition-colors duration-300 py-1 ${
+                  className={`font-tangerine text-xl sm:text-2xl tracking-wide transition-colors duration-300 py-1 ${
                     scrolled
                       ? isActive
-                        ? "text-stone-950 font-semibold"
-                        : "text-stone-600 hover:text-stone-950"
+                        ? "text-stone-950 font-extrabold"
+                        : "text-stone-600 font-semibold hover:text-stone-950"
                       : isActive
-                        ? "text-stone-950 font-semibold"
-                        : "text-stone-700 hover:text-stone-950"
+                        ? "text-stone-950 font-bold"
+                        : "text-stone-700 font-semibold hover:text-stone-950"
                   }`}
                 >
                   {item.name}
@@ -128,7 +128,7 @@ export default function Navbar({ announcementsEnabled = true }: NavbarProps) {
                 key={item.name}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-xs font-sans tracking-[0.25em] font-medium text-stone-800 hover:text-[#c2654d] py-2 border-b border-stone-200/50"
+                className="text-xs font-sans tracking-[0.25em] font-medium uppercase text-stone-800 hover:text-[#c2654d] py-2 border-b border-stone-200/50"
               >
                 {item.name}
               </Link>

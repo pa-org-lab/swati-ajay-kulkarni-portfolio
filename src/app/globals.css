@@ -6,12 +6,32 @@
 @theme {
   --font-sans: var(--font-roboto), Roboto, system-ui, sans-serif;
   --font-serif: var(--font-lora), Georgia, serif;
+  --font-unifraktur: var(--font-unifraktur-maguntia), cursive;
+  --font-tangerine: var(--font-tangerine-face), cursive;
 }
 
 @layer utilities {
   .image-text {
     color: #ffffff;
-    -webkit-text-stroke: .6px #000000;
+    -webkit-text-stroke: 0.6px #000000;
     paint-order: stroke fill;
+  }
+
+  .unifrakturmaguntia-regular {
+    font-family: var(--font-unifraktur);
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .tangerine-regular {
+    font-family: var(--font-tangerine);
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .tangerine-bold {
+    font-family: var(--font-tangerine);
+    font-weight: 700;
+    font-style: normal;
   }
 }
