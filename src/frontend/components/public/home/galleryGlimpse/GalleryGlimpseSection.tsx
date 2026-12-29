@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import CircularGallery from "./CircularGallery";
 
@@ -12,7 +11,9 @@ interface GalleryGlimpseSectionProps {
   images?: GalleryGlimpseItem[];
 }
 
-export default function GalleryGlimpseSection({ images = [] }: GalleryGlimpseSectionProps) {
+export default function GalleryGlimpseSection({
+  images = [],
+}: GalleryGlimpseSectionProps) {
   const items = images.map((img) => ({
     image: img.url,
     text: img.title || "Untitled",
@@ -59,20 +60,32 @@ export default function GalleryGlimpseSection({ images = [] }: GalleryGlimpseSec
         <div className="relative w-full h-[520px] sm:h-[580px] lg:h-[620px] rounded-2xl sm:rounded-3xl overflow-hidden select-none">
           <CircularGallery
             items={items}
-            bend={1.4}
+            bend={3}
             textColor="#1c1917"
-            borderRadius={0.06}
+            borderRadius={0.05}
             scrollEase={0.05}
+            itemSize={1}
+            itemAspect={1.3}
+            gap={0.26}
+            wave={2.25}
+            fadeEdges={0.12}
+            shadow={0.25}
+            scrollSpeed={2}
+            autoScroll={0.9}
+            snap
+            grayscale={false}
+            showTitles
+            openOnClick
+            intro
             fontUrl="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,500;1,600&display=swap"
             font="italic 24px Lora"
-            scrollSpeed={2}
           />
         </div>
 
         {/* 4. INTERACTIVE GESTURE CUE */}
         <div className="flex items-center justify-center gap-2 mt-4 select-none">
           <span className="text-[10px] sm:text-[11px] font-sans font-medium tracking-[0.24em] uppercase text-stone-400">
-            ← Drag horizontally to rotate archive →
+            ← Drag horizontally to rotate · Click any work to enlarge →
           </span>
         </div>
       </div>
