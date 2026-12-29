@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   type CSSProperties,
   type KeyboardEvent,
-  MouseEvent,
   type TouchEvent,
   useCallback,
   useEffect,
@@ -104,6 +103,7 @@ export default function AccordionGallery({
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mediaRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const activeContentRefs = useRef<(HTMLDivElement | null)[]>([]);
   const collapsedContentRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -112,10 +112,28 @@ export default function AccordionGallery({
 
   const [isCompact, setIsCompact] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
+  const [loadedIndices, setLoadedIndices] = useState<Record<number, boolean>>(
+    {},
+  );
   const count = items.length;
   const [active, setActive] = useState(
     Math.min(Math.max(defaultIndex, 0), count - 1),
   );
+
+  const markImageLoaded = useCallback((index: number) => {
+    setLoadedIndices((prev) =>
+      prev[index] ? prev : { ...prev, [index]: true },
+    );
+  }, []);
+
+  // Mark already-cached images as loaded on mount or count change
+  useEffect(() => {
+    for (let index = 0; index < count; index++) {
+      if (imgRefs.current[index]?.complete) {
+        markImageLoaded(index);
+      }
+    }
+  }, [count, markImageLoaded]);
 
   // Touch swipe tracking
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -398,14 +416,19 @@ export default function AccordionGallery({
     >
       {items.map((item, i) => {
         const isActive = i === active;
+        const isImageLoaded = Boolean(loadedIndices[i]);
 
         return (
           <div
-            key={i}
+            key={`${item.link}-${item.label}`}
             ref={(el) => {
               panelRefs.current[i] = el;
             }}
-            className="group relative block min-w-0 min-h-0 flex-[1_1_0] cursor-pointer overflow-hidden bg-[#0c0a10] outline-none [transform-style:preserve-3d] [transform-origin:center] rounded-2xl sm:rounded-3xl border border-black/10 shadow-lg select-none"
+            className={`group relative block min-w-0 min-h-0 flex-[1_1_0] cursor-pointer overflow-hidden outline-none [transform-style:preserve-3d] [transform-origin:center] rounded-2xl sm:rounded-3xl border shadow-lg select-none transition-colors duration-500 ${
+              isImageLoaded
+                ? "bg-[#0c0a10] border-black/10"
+                : "bg-[#e6dde2] border-stone-300/60"
+            }`}
             style={
               {
                 borderRadius: `${radius}px`,
@@ -422,8 +445,38 @@ export default function AccordionGallery({
             aria-current={isActive ? "true" : undefined}
             aria-label={`${item.label} collection, ${item.worksCount || ""}`}
           >
+            {/* Card Skeleton while image downloads */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 z-[1] bg-[#e6dde2] transition-opacity duration-500 ${
+                isImageLoaded ? "opacity-0" : "opacity-100 animate-pulse"
+              }`}
+            >
+              {isActive ? (
+                <div className="absolute inset-x-6 bottom-6 sm:inset-x-8 sm:bottom-8 space-y-3">
+                  <div className="h-2.5 w-20 rounded bg-stone-300/80" />
+                  <div className="h-8 sm:h-10 w-44 sm:w-56 rounded-lg bg-stone-300/90" />
+                  <div className="h-3.5 w-64 rounded bg-stone-300/65 hidden sm:block" />
+                  <div className="h-3 w-32 rounded bg-stone-300/75" />
+                </div>
+              ) : isVertical ? (
+                <div className="flex items-center justify-between w-full h-full px-5">
+                  <div className="h-4 w-32 rounded bg-stone-300/80" />
+                  <div className="h-3 w-16 rounded bg-stone-300/65" />
+                </div>
+              ) : (
+                <div className="absolute inset-x-0 bottom-8 flex justify-center">
+                  <div className="h-24 w-4 rounded-full bg-stone-300/70" />
+                </div>
+              )}
+            </div>
+
             {/* Background Image Canvas */}
-            <span className="absolute inset-0 overflow-hidden [border-radius:inherit]">
+            <span
+              className={`absolute inset-0 overflow-hidden [border-radius:inherit] transition-opacity duration-500 ${
+                isImageLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            >
               <span
                 ref={(el) => {
                   mediaRefs.current[i] = el;
@@ -436,9 +489,14 @@ export default function AccordionGallery({
                 }}
               >
                 <img
+                  ref={(el) => {
+                    imgRefs.current[i] = el;
+                  }}
                   src={cfImageUrl(item.image, { width: 900, quality: 82 })}
                   alt={item.alt || item.label || ""}
                   draggable={false}
+                  onLoad={() => markImageLoaded(i)}
+                  onError={() => markImageLoaded(i)}
                   className="block h-full w-full select-none object-cover [-webkit-user-drag:none]"
                 />
               </span>
@@ -463,7 +521,9 @@ export default function AccordionGallery({
               ref={(el) => {
                 collapsedContentRefs.current[i] = el;
               }}
-              className={`pointer-events-none absolute inset-0 z-[2] flex ${
+              className={`pointer-events-none absolute inset-0 z-[2] flex transition-opacity duration-500 ${
+                isImageLoaded ? "" : "!opacity-0"
+              } ${
                 isVertical
                   ? "flex-row items-center justify-between px-5 py-3"
                   : "flex-col justify-end items-center pb-8"
@@ -507,7 +567,9 @@ export default function AccordionGallery({
               ref={(el) => {
                 activeContentRefs.current[i] = el;
               }}
-              className="pointer-events-none absolute inset-0 z-[3] flex flex-col justify-end p-6 sm:p-8 lg:p-10"
+              className={`pointer-events-none absolute inset-0 z-[3] flex flex-col justify-end p-6 sm:p-8 lg:p-10 transition-opacity duration-500 ${
+                isImageLoaded ? "" : "!opacity-0"
+              }`}
               aria-hidden={!isActive ? "true" : undefined}
             >
               {/* Works Count Badge */}

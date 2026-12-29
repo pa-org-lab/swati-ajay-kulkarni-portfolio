@@ -22,7 +22,7 @@ type Props = {
 export default function HeroThumbnail({ nextItems, onSelect }: Props) {
   return (
     <div className="flex items-center gap-3 sm:gap-4">
-      {nextItems.map(({ item, targetIndex }, idx) => (
+      {nextItems.map(({ item, targetIndex }) => (
         <motion.button
           key={`${item.position}-${item.url}-${targetIndex}`}
           type="button"
@@ -30,9 +30,9 @@ export default function HeroThumbnail({ nextItems, onSelect }: Props) {
           className="group relative h-16 w-24 sm:h-20 sm:w-32 md:h-22 md:w-36 lg:h-24 lg:w-40 overflow-hidden rounded-xl bg-stone-200 shadow-md shadow-stone-900/10 ring-1 ring-black/5 transition-all duration-300 hover:shadow-xl hover:ring-stone-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 cursor-pointer"
           whileHover={{ y: -3 }}
           whileTap={{ scale: 0.97 }}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: idx * 0.08 }}
+          initial={{ opacity: 0.4 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25 }}
           aria-label={`View ${item.title || `Slide ${targetIndex + 1}`}`}
         >
           <Image

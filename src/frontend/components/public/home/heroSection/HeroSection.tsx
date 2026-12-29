@@ -2,39 +2,122 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import HeroCarousel from "./HeroCarousel";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import HeroCarousel, { getHeroSlideKey } from "./HeroCarousel";
 import HeroThumbnail, { type HeroSlideItem } from "./HeroThumbnail";
 
 type Props = {
   images?: HeroSlideItem[];
 };
 
+const AUTO_ADVANCE_INTERVAL_MS = 2000;
+
 export default function HeroSection({ images = [] }: Props) {
-  const slides = images.length > 0 ? [...images].sort((a, b) => a.position - b.position) : [];
-  const [activeIndex, setActiveIndex] = useState(0);
+  const slides = useMemo(
+    () =>
+      images.length > 0
+        ? [...images].sort((a, b) => a.position - b.position)
+        : [],
+    [images],
+  );
+  const [slideState, setSlideState] = useState<{
+    index: number;
+    prevIndex: number | null;
+  }>({ index: 0, prevIndex: null });
+  const [readySlideKeys, setReadySlideKeys] = useState<string[]>([]);
+  const [elapsedForIndex, setElapsedForIndex] = useState<number | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
+  const safeActiveIndex =
+    slideState.index >= slides.length ? 0 : slideState.index;
+  const safePrevIndex =
+    slideState.prevIndex !== null && slideState.prevIndex < slides.length
+      ? slideState.prevIndex
+      : null;
+
+  const goToSlide = useCallback(
+    (targetIndex: number) => {
+      if (slides.length <= 1) return;
+      setSlideState((prev) => {
+        const current = prev.index >= slides.length ? 0 : prev.index;
+        const normalizedTarget =
+          ((targetIndex % slides.length) + slides.length) % slides.length;
+        if (normalizedTarget === current) return prev;
+        return { index: normalizedTarget, prevIndex: current };
+      });
+    },
+    [slides.length],
+  );
+
   const handleNext = useCallback(() => {
     if (slides.length <= 1) return;
-    setActiveIndex((prev) => (prev + 1) % slides.length);
+    setSlideState((prev) => {
+      const current = prev.index >= slides.length ? 0 : prev.index;
+      return { index: (current + 1) % slides.length, prevIndex: current };
+    });
   }, [slides.length]);
 
   const handlePrev = useCallback(() => {
     if (slides.length <= 1) return;
-    setActiveIndex(
-      (prev) => (prev - 1 + slides.length) % slides.length,
-    );
+    setSlideState((prev) => {
+      const current = prev.index >= slides.length ? 0 : prev.index;
+      return {
+        index: (current - 1 + slides.length) % slides.length,
+        prevIndex: current,
+      };
+    });
   }, [slides.length]);
 
-  // Auto-advance with hover pause
+  const handleSlideReady = useCallback((slideKey: string) => {
+    setReadySlideKeys((prev) =>
+      prev.includes(slideKey) ? prev : [...prev, slideKey],
+    );
+  }, []);
+
+  const nextSlideIndex =
+    slides.length > 1 ? (safeActiveIndex + 1) % slides.length : 0;
+  const nextSlideItem = slides.length > 1 ? slides[nextSlideIndex] : undefined;
+  const nextSlideKey = nextSlideItem
+    ? getHeroSlideKey(nextSlideItem, nextSlideIndex)
+    : "";
+  const isNextSlideReady = nextSlideKey
+    ? readySlideKeys.includes(nextSlideKey)
+    : false;
+
+  // Wait 2 seconds on the current slide before marking it ready to advance
   useEffect(() => {
-    if (isHovered || slides.length <= 1) return;
-    const interval = setInterval(handleNext, 5500);
-    return () => clearInterval(interval);
-  }, [isHovered, handleNext, slides.length]);
+    setElapsedForIndex(null);
+    if (isHovered || showInfoModal || slides.length <= 1) return;
+    const timer = setTimeout(() => {
+      setElapsedForIndex(safeActiveIndex);
+    }, AUTO_ADVANCE_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [isHovered, showInfoModal, safeActiveIndex, slides.length]);
+
+  // Advance only once the 2-second interval has elapsed AND the next image is decoded
+  useEffect(() => {
+    if (isHovered || showInfoModal || slides.length <= 1) return;
+    if (elapsedForIndex !== safeActiveIndex) return;
+    if (isNextSlideReady) {
+      goToSlide(nextSlideIndex);
+      return;
+    }
+    const fallbackTimer = setTimeout(() => {
+      goToSlide(nextSlideIndex);
+    }, 3000);
+    return () => clearTimeout(fallbackTimer);
+  }, [
+    isHovered,
+    showInfoModal,
+    elapsedForIndex,
+    safeActiveIndex,
+    isNextSlideReady,
+    nextSlideIndex,
+    slides.length,
+    goToSlide,
+  ]);
 
   // Keyboard navigation support
   useEffect(() => {
@@ -50,7 +133,6 @@ export default function HeroSection({ images = [] }: Props) {
     return null;
   }
 
-  const safeActiveIndex = activeIndex >= slides.length ? 0 : activeIndex;
   const activeItem = slides[safeActiveIndex];
 
   // Upcoming 2 thumbnails
@@ -91,20 +173,29 @@ export default function HeroSection({ images = [] }: Props) {
     <section
       aria-label="Featured Works Carousel"
       className="relative w-full min-h-screen flex flex-col lg:flex-row overflow-hidden bg-[#F6F2F5]"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* LEFT COLUMN: Featured Artwork Canvas (58% - 60% on desktop) */}
-      <div className="w-full lg:w-[58%] xl:w-[60%] h-[55vh] sm:h-[60vh] lg:h-screen min-h-[380px] lg:min-h-[720px] relative">
+      <div
+        className="group w-full lg:w-[58%] xl:w-[60%] h-[55vh] sm:h-[60vh] lg:h-screen min-h-[380px] lg:min-h-[720px] relative"
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") setIsHovered(true);
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") setIsHovered(false);
+        }}
+      >
         <HeroCarousel
+          slides={slides}
           activeItem={activeItem}
           activeIndex={safeActiveIndex}
+          prevIndex={safePrevIndex}
           totalSlides={slides.length}
-          onSelectIndex={setActiveIndex}
+          onSelectIndex={goToSlide}
           onPrev={handlePrev}
           onNext={handleNext}
+          onSlideReady={handleSlideReady}
         />
       </div>
 
@@ -112,13 +203,13 @@ export default function HeroSection({ images = [] }: Props) {
       <div className="w-full lg:w-[42%] xl:w-[40%] flex-1 lg:h-screen min-h-[440px] lg:min-h-[720px] bg-[#F6F2F5] relative flex flex-col justify-between px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:pt-24 lg:pb-10 xl:px-16 xl:pt-28 xl:pb-12">
         {/* Giant Watermark Numeral */}
         <div className="absolute top-6 sm:top-8 lg:top-14 xl:top-16 left-6 sm:left-10 lg:left-12 xl:left-16 pointer-events-none select-none overflow-hidden h-32 sm:h-44 lg:h-56 xl:h-64">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={currentNumStr}
-              initial={{ opacity: 0, y: -20 }}
+              initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="block font-serif font-light text-[115px] sm:text-[150px] lg:text-[185px] xl:text-[220px] text-[#eddfe2]/85 leading-none tracking-tight"
             >
               {currentNumStr}
@@ -145,14 +236,14 @@ export default function HeroSection({ images = [] }: Props) {
           </h1>
 
           {/* Subtitle / Description with Left Accent Line */}
-          <div className="border-l border-stone-300 pl-4 sm:pl-5 my-5 sm:my-6 max-w-sm lg:max-w-md min-h-[44px]">
-            <AnimatePresence mode="wait">
+          <div className="border-l border-stone-300 pl-4 sm:pl-5 my-5 sm:my-6 max-w-sm lg:max-w-md min-h-[68px]">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.p
-                key={`${activeItem.position}-${activeItem.url}`}
-                initial={{ opacity: 0, y: 6 }}
+                key={`${safeActiveIndex}-${activeItem.position}-${activeItem.url}`}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.22 }}
                 className="text-stone-600 text-xs sm:text-sm md:text-[14px] xl:text-[15px] leading-relaxed font-sans font-light"
               >
                 {activeItem.description ||
@@ -177,7 +268,7 @@ export default function HeroSection({ images = [] }: Props) {
         {nextItems.length > 0 && (
           <div className="relative z-10 pt-8 lg:pt-4 flex items-end justify-between">
             <div className="flex flex-col gap-2">
-              <HeroThumbnail nextItems={nextItems} onSelect={setActiveIndex} />
+              <HeroThumbnail nextItems={nextItems} onSelect={goToSlide} />
             </div>
           </div>
         )}

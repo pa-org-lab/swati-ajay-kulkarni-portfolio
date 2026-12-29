@@ -2,65 +2,157 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { cfImageUrl } from "@/frontend/utils/lib/cloudflareImage";
 import type { HeroSlideItem } from "./HeroThumbnail";
 
+export function getHeroSlideKey(item: HeroSlideItem, index: number): string {
+  return `${index}-${item.position}-${item.url}`;
+}
+
+type SlideImageProps = {
+  slide: HeroSlideItem;
+  slideKey: string;
+  isFirst: boolean;
+  onReady?: (slideKey: string) => void;
+};
+
+function HeroSlideImage({
+  slide,
+  slideKey,
+  isFirst,
+  onReady,
+}: SlideImageProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  const markDecoded = useCallback(
+    (img: HTMLImageElement) => {
+      const done = () => onReady?.(slideKey);
+      if (typeof img.decode === "function") {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    },
+    [onReady, slideKey],
+  );
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) {
+      markDecoded(img);
+    }
+  }, [markDecoded]);
+
+  return (
+    <Image
+      ref={imgRef}
+      src={cfImageUrl(slide.url, { width: 1600, quality: 85 })}
+      alt={slide.title}
+      fill
+      preload={isFirst}
+      loading={isFirst ? undefined : "eager"}
+      decoding="async"
+      sizes="(max-width: 1024px) 100vw, 60vw"
+      className="h-full w-full object-cover object-center"
+      onLoad={(e) => markDecoded(e.currentTarget)}
+      onError={() => onReady?.(slideKey)}
+    />
+  );
+}
+
 type Props = {
+  slides: HeroSlideItem[];
   activeItem: HeroSlideItem;
   activeIndex: number;
+  prevIndex: number | null;
   totalSlides: number;
   onSelectIndex: (index: number) => void;
   onPrev?: () => void;
   onNext?: () => void;
+  onSlideReady?: (slideKey: string) => void;
 };
 
 export default function HeroCarousel({
+  slides,
   activeItem,
   activeIndex,
+  prevIndex,
   totalSlides,
   onSelectIndex,
   onPrev,
   onNext,
+  onSlideReady,
 }: Props) {
   const currentNumStr = (activeIndex + 1).toString().padStart(2, "0");
   const totalNumStr = totalSlides.toString().padStart(2, "0");
+  const nextIndex = totalSlides > 1 ? (activeIndex + 1) % totalSlides : 0;
+
+  const [visitedIndices, setVisitedIndices] = useState<number[]>([]);
+
+  useEffect(() => {
+    setVisitedIndices((prev) => {
+      const additions: number[] = [];
+      if (!prev.includes(activeIndex)) additions.push(activeIndex);
+      if (totalSlides > 1 && !prev.includes(nextIndex)) {
+        additions.push(nextIndex);
+      }
+      return additions.length > 0 ? [...prev, ...additions] : prev;
+    });
+  }, [activeIndex, nextIndex, totalSlides]);
 
   return (
     <div className="relative h-full w-full overflow-hidden select-none bg-stone-900">
-      {/* Background Image Crossfade with smooth scale */}
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={`${activeItem.position}-${activeItem.url}`}
-          className="absolute inset-0 h-full w-full"
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            duration: 1.1,
-            ease: [0.25, 1, 0.5, 1],
-          }}
-        >
-          <Image
-            src={cfImageUrl(activeItem.url, { width: 1600, quality: 85 })}
-            alt={activeItem.title}
-            fill
-            priority={activeIndex === 0}
-            sizes="(max-width: 1024px) 100vw, 60vw"
-            className="h-full w-full object-cover object-center"
-          />
-        </motion.div>
-      </AnimatePresence>
+      {/* Persistent, pre-decoded slide layers to eliminate mount/decode jitter */}
+      {slides.map((slide, idx) => {
+        const shouldRender =
+          idx === activeIndex ||
+          idx === prevIndex ||
+          idx === nextIndex ||
+          visitedIndices.includes(idx);
+
+        if (!shouldRender) return null;
+
+        const slideKey = getHeroSlideKey(slide, idx);
+        const isActive = idx === activeIndex;
+        const isPrev =
+          prevIndex !== null && idx === prevIndex && prevIndex !== activeIndex;
+        const isEntering = isActive && prevIndex !== null;
+
+        const layerClass = isEntering
+          ? "z-20 animate-hero-slide-enter"
+          : isActive
+            ? "z-20 opacity-100 scale-100"
+            : isPrev
+              ? "z-10 opacity-100 scale-100"
+              : "z-0 opacity-0 pointer-events-none";
+
+        return (
+          <div
+            key={slideKey}
+            aria-hidden={!isActive}
+            className={`absolute inset-0 h-full w-full transform-gpu backface-hidden ${layerClass}`}
+          >
+            <HeroSlideImage
+              slide={slide}
+              slideKey={slideKey}
+              isFirst={idx === 0}
+              onReady={onSlideReady}
+            />
+          </div>
+        );
+      })}
 
       {/* Top subtle vignette for header contrast */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/40 via-black/10 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-black/40 via-black/10 to-transparent" />
 
       {/* Bottom ambient gradient for text contrast */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-56 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
 
       {/* Left/Right Desktop Navigation Buttons */}
       {onPrev && onNext && (
-        <div className="absolute inset-y-0 inset-x-0 hidden sm:flex items-center justify-between px-4 pointer-events-none z-20">
+        <div className="absolute inset-y-0 inset-x-0 hidden sm:flex items-center justify-between px-4 pointer-events-none z-30">
           <button
             type="button"
             onClick={onPrev}
@@ -82,14 +174,14 @@ export default function HeroCarousel({
       )}
 
       {/* Bottom Left Artwork Caption & Pagination Overlay */}
-      <div className="absolute bottom-6 left-5 sm:bottom-10 sm:left-10 md:bottom-12 md:left-12 z-20 flex flex-col gap-1 pointer-events-auto max-w-[85%] sm:max-w-md">
-        <AnimatePresence mode="wait">
+      <div className="absolute bottom-6 left-5 sm:bottom-10 sm:left-10 md:bottom-12 md:left-12 z-30 flex flex-col gap-1 pointer-events-auto max-w-[85%] sm:max-w-md">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={`${activeItem.position}-${activeItem.url}`}
-            initial={{ opacity: 0, y: 12 }}
+            key={getHeroSlideKey(activeItem, activeIndex)}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
           >
             <h2 className="font-serif italic text-xl sm:text-3xl lg:text-4xl text-white tracking-wide drop-shadow-md">
               {activeItem.title}
@@ -105,11 +197,11 @@ export default function HeroCarousel({
         {/* Pagination Dots and 01 / 08 Counter */}
         <div className="flex items-center gap-3 pt-2">
           <div className="flex items-center gap-1.5">
-            {Array.from({ length: totalSlides }).map((_, idx) => {
+            {slides.map((slide, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <button
-                  key={`carousel-dot-${idx}`}
+                  key={getHeroSlideKey(slide, idx)}
                   type="button"
                   onClick={() => onSelectIndex(idx)}
                   aria-label={`Go to slide ${idx + 1}`}

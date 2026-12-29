@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { GalleryGlimpseCanvasSkeleton } from "../HomeSkeletons";
 
 export type GalleryItem = {
   image: string;
@@ -441,6 +442,7 @@ const CircularGallery = ({
   const fontRef = useRef(font);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const [texturesReady, setTexturesReady] = useState(false);
   const list = Array.isArray(items) && items.length ? items : DEFAULT_ITEMS;
   const settings: Settings = {
     items: list,
@@ -596,6 +598,22 @@ const CircularGallery = ({
     let snapTimer = 0;
     let lastItems: GalleryItem[] | null = null;
     let typing = false;
+    let settledTextures = 0;
+    let readySent = false;
+    const neededTextures = Math.min(3, settingsRef.current.items.length);
+    const markTextureSettled = () => {
+      settledTextures += 1;
+      if (!readySent && settledTextures >= neededTextures) {
+        readySent = true;
+        setTexturesReady(true);
+      }
+    };
+    const readyFallbackTimer = window.setTimeout(() => {
+      if (!readySent) {
+        readySent = true;
+        setTexturesReady(true);
+      }
+    }, 4000);
 
     const textureFor = (url: string): TextureEntry => {
       const existing = textures.get(url);
@@ -646,7 +664,11 @@ const CircularGallery = ({
         entry.texture = texture;
         entry.aspect = image.naturalWidth / Math.max(1, image.naturalHeight);
         entry.loaded = true;
+        markTextureSettled();
         wake();
+      };
+      image.onerror = () => {
+        markTextureSettled();
       };
       image.src = url;
       return entry;
@@ -1351,6 +1373,7 @@ const CircularGallery = ({
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(snapTimer);
+      clearTimeout(readyFallbackTimer);
       engineRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
@@ -1400,6 +1423,14 @@ const CircularGallery = ({
       {...rest}
     >
       <canvas ref={canvasRef} className={CLASSES.canvas} aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-10 bg-[#F6F2F5] transition-opacity duration-500 ${
+          texturesReady ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <GalleryGlimpseCanvasSkeleton />
+      </div>
       <div ref={labelsRef} className={CLASSES.labels} aria-hidden="true" />
       <div ref={captionRef} className={CLASSES.caption} aria-hidden={!open}>
         {current?.description && (
