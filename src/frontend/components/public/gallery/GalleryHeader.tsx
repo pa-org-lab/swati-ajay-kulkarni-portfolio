@@ -33,7 +33,7 @@ export default function GalleryHeader({ totalCount }: GalleryHeaderProps) {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-[80px] font-normal text-stone-900 tracking-[-0.02em] leading-[1.05]"
+        className="font-serif text-5xl sm:text-6xl md:text-[50px]  font-normal text-stone-900 tracking-[-0.02em] leading-[1.05]"
       >
         Gallery
       </motion.h1>

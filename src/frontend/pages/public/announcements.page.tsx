@@ -5,21 +5,29 @@ import {
   getAnnouncementsEnabledAction,
 } from "@/backend/actions/announcement.action";
 import AnnouncementsSection from "@/frontend/components/public/announcements/AnnouncementsSection";
+import AnnouncementsSkeleton from "@/frontend/components/public/announcements/AnnouncementsSkeleton";
 
-export default async function AnnouncementsPage() {
-  const isEnabled = await getAnnouncementsEnabledAction();
+async function AnnouncementsSlot() {
+  const [isEnabled, res] = await Promise.all([
+    getAnnouncementsEnabledAction(),
+    getAnnouncementsAction({ onlyPublished: true, limit: 100 }),
+  ]);
+
   if (!isEnabled) {
     notFound();
   }
 
-  const res = await getAnnouncementsAction({ onlyPublished: true, limit: 100 });
   const announcements =
     res.success && res.announcements ? res.announcements : [];
 
+  return <AnnouncementsSection initialAnnouncements={announcements} />;
+}
+
+export default function AnnouncementsPage() {
   return (
     <main className="w-full">
-      <Suspense fallback={<div className="w-full min-h-screen bg-[#FAF7F5]" />}>
-        <AnnouncementsSection initialAnnouncements={announcements} />
+      <Suspense fallback={<AnnouncementsSkeleton />}>
+        <AnnouncementsSlot />
       </Suspense>
     </main>
   );
