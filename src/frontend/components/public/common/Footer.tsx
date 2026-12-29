@@ -69,9 +69,9 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-4 text-center lg:text-left">
           <Link
             href="/"
-            className="group font-sans text-xs sm:text-md tracking-[0.26em] font-semibold text-stone-900 uppercase hover:text-[#c2654d] transition-colors duration-300"
+            className="font-unifraktur text-lg text-stone-900 tracking-wide font-normal transition-colors duration-300 "
           >
-            SWATI AJAY KULKARNI
+            Swati Ajay Kulkarni
           </Link>
           <span className="hidden sm:inline text-stone-300 select-none">·</span>
           <p className="text-[11px] font-sans text-stone-500 tracking-wider">

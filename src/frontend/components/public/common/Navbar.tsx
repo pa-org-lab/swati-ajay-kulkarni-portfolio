@@ -8,7 +8,7 @@ import {
 } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface NavbarProps {
   announcementsEnabled?: boolean;
@@ -19,6 +19,13 @@ export default function Navbar({ announcementsEnabled = true }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { scrollY } = useScroll();
   const pathname = usePathname();
+  const isHomePage = pathname === "/";
+
+  useEffect(() => {
+    if (pathname) {
+      setScrolled(window.scrollY > 40);
+    }
+  }, [pathname]);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setScrolled(latest > 40);
@@ -51,9 +58,9 @@ export default function Navbar({ announcementsEnabled = true }: NavbarProps) {
           >
             <span
               className={`font-unifraktur text-xl sm:text-2xl tracking-wide font-normal transition-colors duration-300 ${
-                scrolled
-                  ? "text-stone-900"
-                  : "text-white"
+                isHomePage && !scrolled
+                  ? "text-white text-shadow-sm text-shadow-gray-600"
+                  : "text-black"
               }`}
             >
               Swati Ajay Kulkarni
